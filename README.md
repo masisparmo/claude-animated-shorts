@@ -2,7 +2,7 @@
 
 The free Claude skill from the video **"How to Make Viral Animated Shorts Using Claude (Full Workflow)"**.
 
-It makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
+It makes vertical animated story videos of up to 3 minutes (classic 55-70 s shorts, or extended 70-180 s): 2D characters in a colourful 3D world, with ink outlines, a painted town, lens blur, gliding cameras, a march score and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
 
 Proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broughton bridge.
 
@@ -21,11 +21,12 @@ Proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broug
 ## Install
 1. Copy this folder to `~/.claude/skills/cartoon-3d-short/` (clone it there, or download the ZIP).
 2. You need [Remotion](https://www.remotion.dev/) with `@remotion/three`, plus Node, Python 3 and ffmpeg.
-3. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*.
+3. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*. For a longer one: *"… make a 2-minute video about …"* (max 3 minutes).
 
 Claude then follows `SKILL.md`: topic and facts, then script, then voice, then the shot plan in `story.ts`, then stills, then renders. Agents check your frames against the reports and the frames, and you get the final 2K render and sound mix.
 
 ## Notes
+- Videos over ~90 s are rendered in parts and joined (see SKILL.md); a 3-minute 2K render takes about 25 minutes.
 - Set `REMOTION_TMP` to a folder on a big drive. Every Remotion bundle copies `public/` (~1.3 GB) into the temp folder.
 - Story, characters and voice should always be your own. Use the references for the look, not the content.
 

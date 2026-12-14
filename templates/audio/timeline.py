@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 FPS = 30
-TOTAL = 2025
+TOTAL = 2025                 # must equal TOTAL in story.ts; max 5400 (180 s)
 DUR = TOTAL / FPS            # 67.5 s exactly
 fr = lambda f: f / FPS
 
