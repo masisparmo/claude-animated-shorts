@@ -9,6 +9,12 @@ Private study only. Videos: vids/ (720p, original EN audio), transcripts: tx/, p
 - Captions: one word (sometimes 2-3) at a time, white bold sans, thin black outline, lower-middle, hard swaps on each word.
   (OUR RULE: no captions unless the user asks.)
 
+## Extended format (OUR extension, not measured)
+- The reference shorts are all 31-78 s. Our skill also makes Medium (70-120 s) and Long (120-180 s, hard max 3 min) videos.
+- Same voice pace (3.7 w/s), same picture rules, same "no intro / no outro / ends on the last word".
+- Added: a re-hook line every 40-60 s at each act change, a light/place change per act, a music section change per act.
+- The reference measurements still apply per shot; pacing over the whole video is our own, so judge long cuts per act.
+
 ## Script formula (20/20 follow it)
 1. **Hook = paradox stated as fact, sentence 1, no setup.** A person did something that sounds dumb/impossible with stakes,
    or "If you X, you'd Y", or "X is illegal, yet ...". ~10-16 words.

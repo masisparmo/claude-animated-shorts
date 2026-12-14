@@ -1,11 +1,20 @@
 ---
 name: cartoon-3d-short
-description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
+description: Make a vertical cartoon story short of up to 3 minutes (classic ~55-70 s, or extended 70-180 s) in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
 ---
 
 # Cartoon 3D story short (three.js + Remotion)
 
 Proven example: **The Bridge That Fell for a Song**. It is an original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step.
+
+**Length:** anything up to **180 s (3 min)**, the hard maximum. Pick the format with the user before the script:
+| Format | Length | Words (~3.7 w/s) | Shots | Story shape |
+|---|---|---|---|---|
+| Classic | 55-70 s | 200-260 | ~15 | one act (the bridge formula below) |
+| Medium | 70-120 s | 260-440 | 18-30 | two acts, one re-hook |
+| Long | 120-180 s | 440-660 | 30-45 | three acts, a re-hook every 40-60 s |
+Default is Classic unless the user asks for longer. Never go past 180 s (5,400 frames at 30 fps): trim the script instead.
+The templates have no length limit: the video length is `TOTAL` in story.ts and the sound follows `TOTAL` in timeline.py.
 - Code: `src/videos/bridge/` of your Remotion project (composition `BridgeShort`, 1080x1920, 30 fps).
 - Script, voice and sound: `~/bridge-short/`.
 - Style research: `references/`.
@@ -29,7 +38,7 @@ User rules that apply:
 ## Pipeline
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
    - Write the facts with their source at the top of `SCRIPT.md`.
-2. **Script** (~3.7 words/s, 55-70 s). Beat formula from the bridge short:
+2. **Script** (~3.7 words/s, length from the table above). Beat formula from the bridge short (Classic):
    - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
    - **Setting:** year, place, pride.
    - **Action:** escalation over three or four beats, each a little bigger.
@@ -39,6 +48,13 @@ User rules that apply:
    - **Consequence:** the rule it created.
    - **Callback twist:** the ending.
    - Never describe on screen what the viewer already sees.
+   - **Medium / Long (70-180 s):** keep the same voice and pace, but stretch the story, not the beats.
+     - Act 1 (≈0-60 s): Hook → Setting → Escalation → first Snap, exactly as above.
+     - **Re-hook** at every act change (every 40-60 s): one line that opens a new question ("But that wasn't the strangest part." / "Wait, why didn't anyone stop?"). Viewers leave at the seams; the re-hook closes them.
+     - Act 2: a second escalation or a second character's view; a Mystery beat; "You see," + the main explanation with its everyday analogy.
+     - Act 3 (Long only): the wider consequence (more cases, the rule, what changed), a second analogy or a quick demo, then the Callback twist.
+     - At most one idea per 20-25 s. Do not pad: if the facts run out at 95 s, the video is 95 s.
+     - Max 660 words. Write the planned length and word count at the top of `SCRIPT.md`.
 3. **Voice.** Record or generate `voice.wav`, then make its word timings `words.json` (any speech-to-text with word times).
    - Put them in the project folder, e.g. `~/bridge-short/voice/`.
    - Hand-fix the word timings. Everything is timed to words.json.
@@ -51,6 +67,7 @@ User rules that apply:
    - `DOF`/`dofAt`: lens blur per beat.
    - `FOREGROUND`: near framing props.
    - Every visual reaction lands 0-3 frames before its word.
+   - Longer videos: keep shots 2-7 s long (the bridge averages 4.5 s); add shots, never stretch them. Change light or place at every act (e.g. day → golden → night-blue for the explanation) so the long cut doesn't feel like one loop. Reuse world sets across acts, but give each act at least one new set or camera height.
 5. **World.**
    - `lights.ts`: LIGHTS plus the LOOK sky/river/cloud palette per light.
    - `shade.ts`: two-tone shading and `untone()`.
@@ -68,12 +85,15 @@ User rules that apply:
    - Event table → synthesized SFX plus an original score ducked under the voice.
    - Output: mix.wav (48 kHz, exact length), stems and cues.md.
    - Lock the picture's time constants before the sound is made. Any later timing change means re-running the sound.
+   - Set `TOTAL` in timeline.py to the same value as story.ts; mix.py takes its length from it.
+   - Longer videos: write the score in sections of 20-40 s that change key, tempo or instrument at every act (a march theme repeated for 3 min gets tiring). Give each act its own `MUSIC_TARGET` section and re-check ducking per section.
 9. **Look checks.** Run `node scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5`.
    - Set `BRIDGE_ENTRY=src/sandboxes/<n>/index.tsx` to render a sandbox copy.
    - Make side-by-sides against reference frames with `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
    - Send them to an Opus max verifier: 1-3 images, a ≤200-word verdict.
 10. **Final render.**
     - `npx remotion render src/index.ts <Comp> out/<name>/video.mp4 --codec h264 --crf 16 --scale 1.3333`
+    - Longer than ~90 s: render in parts so a crash never costs the whole render, e.g. `--frames=0-1799`, `--frames=1800-3599`, `--frames=3600-5399` to `part1.mp4`…, then join them with `ffmpeg -f concat -safe 0 -i parts.txt -c copy video.mp4` (same codec/settings for every part, cut only on frame numbers, never mid-crossfade).
     - Mux with `-map 0:v:0 -map 1:a:0` (Remotion writes a silent audio track).
     - QA: `python scripts/short_qa.py final.mp4 out/<name>/qa shots.json` checks every frame for black, white, frozen and pop frames, plus loudness and sheets.
     - Fix anything it finds, then run a deep Opus audit.
@@ -150,7 +170,9 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
 - Remotion writes a silent audio track: mux with `-map 0:v:0 -map 1:a:0`.
 - Sub-agents can't write report files in this harness: ask them for a ≤150-word final message and save it yourself to `out/<name>/<n>/REPORT.md`.
 - Scratch `.ts` files inside `out/` break `tsc`: name them `.txt`.
-- 2K renders run ~4 fps (≈10 min for 67 s). Stills at 0.5 take 3-8 s each after a ~40 s bundle.
+- 2K renders run ~4 fps (≈10 min for 67 s, ≈20 min for 2 min, ≈23 min for 3 min). Stills at 0.5 take 3-8 s each after a ~40 s bundle. For long videos check stills per act before any full render.
+- Long videos (>90 s): file size grows with length (~250 MB per 67 s at crf 16); 3 min ≈ 650-700 MB. Use `--crf 18` if the upload site limits size.
+- short_qa.py streams frames in chunks, so a 3 min video (5,400 frames) needs well under 1 GB of RAM; it writes one contact sheet per 2 s (90 sheets for 3 min): give the verifier the sheets per act, not all at once.
 - Film grain at 2.5 % made the 2K file 910 MB instead of ~250 MB and will turn to mush on YouTube; the reference has none. Keep it off.
 
 ## Readability traps the verifier caught (check every new prop/shot for these)
