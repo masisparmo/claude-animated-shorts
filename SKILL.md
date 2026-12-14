@@ -1,6 +1,6 @@
 ---
 name: cartoon-3d-short
-description: Make a vertical cartoon story short of up to 3 minutes (classic ~55-70 s, or extended 70-180 s) in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
+description: Make a vertical cartoon story short of up to 3 minutes (classic ~55-70 s, or extended 70-180 s) in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), narrated in Bahasa Indonesia or English (voice-over can be made with Gemini TTS), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
 ---
 
 # Cartoon 3D story short (three.js + Remotion)
@@ -8,11 +8,12 @@ description: Make a vertical cartoon story short of up to 3 minutes (classic ~55
 Proven example: **The Bridge That Fell for a Song**. It is an original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step.
 
 **Length:** anything up to **180 s (3 min)**, the hard maximum. Pick the format with the user before the script:
-| Format | Length | Words (~3.7 w/s) | Shots | Story shape |
-|---|---|---|---|---|
-| Classic | 55-70 s | 200-260 | ~15 | one act (the bridge formula below) |
-| Medium | 70-120 s | 260-440 | 18-30 | two acts, one re-hook |
-| Long | 120-180 s | 440-660 | 30-45 | three acts, a re-hook every 40-60 s |
+| Format | Length | Words EN (~3.7 w/s) | Words ID (~2.8 w/s, calibrate) | Shots | Story shape |
+|---|---|---|---|---|---|
+| Classic | 55-70 s | 200-260 | 155-195 | ~15 | one act (the bridge formula below) |
+| Medium | 70-120 s | 260-440 | 195-335 | 18-30 | two acts, one re-hook |
+| Long | 120-180 s | 440-660 | 335-500 | 30-45 | three acts, a re-hook every 40-60 s |
+Indonesian words are longer, so fewer words fit per second. 2.8 w/s is a starting estimate: after the first voice take, use the words/s that `tts_gemini.py` prints and re-cut the script to the target length.
 Default is Classic unless the user asks for longer. Never go past 180 s (5,400 frames at 30 fps): trim the script instead.
 The templates have no length limit: the video length is `TOTAL` in story.ts and the sound follows `TOTAL` in timeline.py.
 - Code: `src/videos/bridge/` of your Remotion project (composition `BridgeShort`, 1080x1920, 30 fps).
@@ -26,8 +27,8 @@ The style reference is a channel studied privately (`references/`: STYLE_BIBLE.m
 
 User rules that apply:
 - No captions or labels in the video.
-- English only.
-- Voice: one steady tone.
+- Language: **Bahasa Indonesia or English**, one language per video. Ask which before the script (default: the language the user writes in).
+- Voice: one steady tone (recorded, or Gemini TTS with one voice for the whole video).
 - Jokes are researched real facts.
 - Standard mix: music +3 dB, SFX -6 dB, voice unchanged.
 - Final export 2K vertical: 1440x2560, `--scale 1.3333`.
@@ -38,6 +39,7 @@ User rules that apply:
 ## Pipeline
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
    - Write the facts with their source at the top of `SCRIPT.md`.
+   - Indonesian video: Indonesian or world stories both work; check names, places and numbers in Indonesian sources too.
 2. **Script** (~3.7 words/s, length from the table above). Beat formula from the bridge short (Classic):
    - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
    - **Setting:** year, place, pride.
@@ -54,9 +56,24 @@ User rules that apply:
      - Act 2: a second escalation or a second character's view; a Mystery beat; "You see," + the main explanation with its everyday analogy.
      - Act 3 (Long only): the wider consequence (more cases, the rule, what changed), a second analogy or a quick demo, then the Callback twist.
      - At most one idea per 20-25 s. Do not pad: if the facts run out at 95 s, the video is 95 s.
-     - Max 660 words. Write the planned length and word count at the top of `SCRIPT.md`.
-3. **Voice.** Record or generate `voice.wav`, then make its word timings `words.json` (any speech-to-text with word times).
-   - Put them in the project folder, e.g. `~/bridge-short/voice/`.
+     - Max 660 words (EN) / 500 words (ID). Write the planned length, language and word count at the top of `SCRIPT.md`.
+   - **Bahasa Indonesia:** same beats, written as people speak (santai, natural, not formal news Indonesian), short sentences, no English words unless the viewer uses them daily. Example: `templates/SCRIPT_example_id.md`.
+     - Hook: "Tujuh puluh empat tentara merobohkan jembatan besi, cuma dengan berjalan kaki."
+     - Deadpan double line: "Untungnya, ... / Sialnya, ..." (same words twice works in Indonesian too).
+     - Pivot word "You see," → **"Ternyata,"** or **"Jadi begini,"**. Analogy opener "Ever ...?" → **"Pernah ...?"**.
+     - Write numbers as words the narrator should say ("tujuh puluh empat", "tahun seribu delapan ratus tiga puluh satu"), so TTS and words.json read them the same way.
+     - Avoid words TTS often misreads (abbreviations, foreign names): spell them as spoken or swap them.
+3. **Voice.** `voice.wav` (48 kHz mono, as mix.py expects) + its word timings `words.json`, in the project folder, e.g. `~/<name>-short/voice/`.
+   - Put ONLY the spoken words in `voice/script.txt` (one sentence or paragraph per line, no facts, no headings).
+   - **Option A, Gemini TTS (Google GenAI):** `python templates/voice/tts_gemini.py --script voice/script.txt --lang id --voice Charon --out voice/voice.wav`
+     - Needs `GEMINI_API_KEY` (env or `.env`; several keys: `GEMINI_API_KEYS="k1,k2"`). Free key at https://aistudio.google.com/apikey. Never write the key into SCRIPT.md, notes or memory.
+     - Model `gemini-3.8-flash-tts`, falls back to `gemini-2.5-flash-preview-tts` (override with `GEMINI_TTS_MODEL` / `GEMINI_TTS_FALLBACK_MODEL`).
+     - Voices: Charon (male, default), Puck, Fenrir, Orus, Kore, Aoede, Leda. Pick one per video; ask the user if they care. Delivery is set with `--style "<plain words>"` (default: one steady, fast, deadpan narrator).
+     - Long scripts are spoken in chunks of whole sentences (`--chunk-words 130`) joined with a 0.12 s gap, so 3 minutes keeps one tone.
+     - It prints the words/s: re-cut the script if the length misses the target, then re-run.
+     - Listen to it before going on: wrong stress, a misread number or name → respell that word in script.txt and re-run.
+   - **Option B, record yourself / another TTS:** save as 48 kHz WAV (`ffmpeg -i in.mp3 -ac 1 -ar 48000 -c:a pcm_s24le voice/voice.wav`).
+   - **Word timings:** `python templates/voice/words_whisper.py voice/voice.wav --script voice/script.txt --lang id` (pip install faster-whisper). It keeps the script's spelling and lists words it had to guess ("CHECK BY HAND").
    - Hand-fix the word timings. Everything is timed to words.json.
 4. **Shot plan** in `story.ts`: copy `templates/bridge/` (the final bridge source, same as `src/videos/bridge/` of your Remotion project) to `src/videos/<name>/`, register a new composition next to `BridgeShort` in `src/Root.tsx`, and rename it.
    - `SHOTS`: id, a/b frames, light day/golden, crowd mode, `tau` story time.
