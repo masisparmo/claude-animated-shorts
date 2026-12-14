@@ -15,6 +15,11 @@ Private study only. Videos: vids/ (720p, original EN audio), transcripts: tx/, p
 - Added: a re-hook line every 40-60 s at each act change, a light/place change per act, a music section change per act.
 - The reference measurements still apply per shot; pacing over the whole video is our own, so judge long cuts per act.
 
+## Bahasa Indonesia (OUR extension, not measured)
+- The reference is English. For Indonesian videos keep the picture, pace feel and beats; only the words change.
+- Speech rate is counted in words: Indonesian runs fewer words/s at the same speed (longer words, ~2.8 as a start). Calibrate on the first take.
+- "You see," → "Ternyata," / "Jadi begini,". "Luckily / Unluckily" → "Untungnya / Sialnya". Spoken, casual Indonesian.
+
 ## Script formula (20/20 follow it)
 1. **Hook = paradox stated as fact, sentence 1, no setup.** A person did something that sounds dumb/impossible with stakes,
    or "If you X, you'd Y", or "X is illegal, yet ...". ~10-16 words.
